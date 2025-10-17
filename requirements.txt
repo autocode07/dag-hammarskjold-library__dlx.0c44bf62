@@ -1,6 +1,6 @@
 boto3==1.36.22
 certifi==2025.1.31
-jsonschema==4.23.0
+jsonschema==4.25.1
 mongomock==4.3.0
 moto==5.0.28
 nltk==3.9.1
