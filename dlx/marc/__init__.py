@@ -1252,33 +1252,36 @@ class Marc(object):
         -------
         self
         """
-
-        assert isinstance(to_merge, Marc)
-
-        diff = self.diff(to_merge)
-        diffrec = type(self)()
-        diffrec.fields = diff.b
-
-        for tag in diffrec.get_tags():
-            for i, field in enumerate(diffrec.get_fields(tag)):
-                if isinstance(field, Controlfield):
-                    if overwrite:
-                        val = field.value
-
-                        for pos in range(len(val)):
-                            if val[pos] in [' ', '|']: 
-                                val = val[:pos] + field.value[pos] + val[pos+1:]
-
-                        self.set(field.tag, None, val, address=[i])
-
-                    elif not self.get_value(field.tag):
-                        self.fields.append(field)
-
+        for field in to_merge.fields:
+            if isinstance(field, Controlfield):
+                # For controlfields, check if field already exists
+                existing_value = self.get_value(field.tag)
+                if not existing_value or overwrite:
+                    self.set(field.tag, None, field.value)
+            else:
+                # For datafields, handle each subfield
+                existing_field = self.get_field(field.tag)
+            
+                if existing_field is None:
+                    # Field doesn't exist, add all subfields
+                    for sub in field.subfields:
+                        self.set(field.tag, sub.code, sub.value, 
+                                ind1=field.ind1, ind2=field.ind2, address=['+'])
+                elif overwrite:
+                    # Field exists and we want to overwrite - replace the entire field
+                    # First remove existing field
+                    self.delete_field(field)
+                    # Then add the new field
+                    for sub in field.subfields:
+                        self.set(field.tag, sub.code, sub.value, 
+                                ind1=field.ind1, ind2=field.ind2, address=['+'])
                 else:
-                    for j, sub in enumerate(field.subfields):
-                        if overwrite or not self.get_value(field.tag, sub.code, address=[i, j]):
-                            self.set(field.tag, sub.code, getattr(sub, 'xref', None) or sub.value, address=[i, j])
-
+                    # Field exists but we don't want to overwrite - only add missing subfields
+                    for sub in field.subfields:
+                        if not self.get_value(field.tag, sub.code):
+                            self.set(field.tag, sub.code, sub.value, 
+                                    ind1=field.ind1, ind2=field.ind2, address=['+'])
+    
         return self
 
     def diff(self, other):
