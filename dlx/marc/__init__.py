@@ -57,7 +57,7 @@ class Decorators():
 
 ### Set classes
 
-class MarcSet(): 
+class MarcSet:
     """Handles sets of MARC records.
 
     Atrributes
