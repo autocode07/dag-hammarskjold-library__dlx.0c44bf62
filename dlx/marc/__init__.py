@@ -390,6 +390,7 @@ class BibSet(MarcSet):
         super().__init__(*args, **kwargs)
 
 class AuthSet(MarcSet):
+
     def __init__(self, *args, **kwargs):
         self.handle = DB.auths
         self.record_class = Auth
