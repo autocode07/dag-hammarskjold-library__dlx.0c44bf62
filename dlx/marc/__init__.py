@@ -2404,9 +2404,8 @@ class Literal(Subfield):
 
 class Linked(Subfield):
     def __init__(self, code, xref):
-        self.code = code
-        self.xref = int(xref)
-        self._value = None
+        """TODO: Implement this function"""
+        pass
 
     @property
     def value(self):
