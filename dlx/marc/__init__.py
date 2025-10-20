@@ -770,11 +770,8 @@ class Marc(object):
     ### store
 
     def validate(self):
-        try:   
-            jsonschema.validate(instance=self.to_dict(), schema=Config.jmarc_schema, format_checker=jsonschema.FormatChecker())
-        except jsonschema.exceptions.ValidationError as e:
-            msg = '{} in {} : {}'.format(e.message, str(list(e.path)), self.to_json())
-            raise jsonschema.exceptions.ValidationError(msg)
+        """TODO: Implement this function"""
+        pass
     
     @Decorators.check_connected
     def commit(self, user='admin', auth_check=True, update_attached=True):
